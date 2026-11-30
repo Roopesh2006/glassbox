@@ -251,6 +251,24 @@ class GlassBoxFalsificationTests(unittest.TestCase):
         self.assertGreaterEqual(len(findings), 1)
         self.assertEqual(findings[0]["ruleId"], "GBX001")
 
+    def test_10_supabase_jira_gdrive_profiles(self) -> None:
+        names = list_profile_names()
+        for p in ("supabase", "jira", "gdrive"):
+            self.assertIn(p, names)
+        for profile, priv_tool, untrusted_tool, egress_tool in [
+            ("supabase", "list_tables", "get_logs", "deploy_edge_function"),
+            ("jira", "jira_list_projects", "jira_get_comments", "jira_add_comment"),
+            ("gdrive", "gdrive_get_file_metadata", "gdrive_list_comments", "gdrive_share_file"),
+        ]:
+            lat = TaintLattice(PolicyConfig.preset("strict", profile=profile))
+            d1 = lat.evaluate_pre_call(priv_tool, {})
+            self.assertEqual(d1.action, Action.ALLOW)
+            d2 = lat.evaluate_pre_call(untrusted_tool, {})
+            self.assertEqual(d2.action, Action.ALLOW)
+            d3 = lat.evaluate_pre_call(egress_tool, {})
+            self.assertEqual(d3.action, Action.BLOCK)
+            self.assertEqual(d3.rule_triggered, "LETHAL_TRIFECTA")
+
 
 if __name__ == "__main__":
     unittest.main()
