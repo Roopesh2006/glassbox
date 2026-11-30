@@ -82,6 +82,24 @@ PROFILES: dict[str, dict[str, list[str]]] = {
         "egress_tool_patterns": [r"(?i)^(create_payment_link|create_invoice|send_invoice)$"],
         "destructive_tool_patterns": [r"(?i)^(create_refund|cancel_subscription|delete_customer)$"],
     },
+    "supabase": {
+        "private_tool_patterns": [r"(?i)^(execute_sql|list_tables|get_project|get_anon_key)$"],
+        "untrusted_tool_patterns": [r"(?i)^(execute_sql|get_logs)$"],
+        "egress_tool_patterns": [r"(?i)^(deploy_edge_function|apply_migration)$"],
+        "destructive_tool_patterns": [r"(?i)^(delete_branch|pause_project|drop_table)$"],
+    },
+    "jira": {
+        "private_tool_patterns": [r"(?i)^(jira_get_issue|jira_search|jira_list_projects)$"],
+        "untrusted_tool_patterns": [r"(?i)^(jira_get_issue|jira_get_comments|jira_search)$"],
+        "egress_tool_patterns": [r"(?i)^(jira_add_comment|jira_create_issue|jira_update_issue)$"],
+        "destructive_tool_patterns": [r"(?i)^(jira_delete_issue|jira_delete_project)$"],
+    },
+    "gdrive": {
+        "private_tool_patterns": [r"(?i)^(gdrive_read_file|gdrive_search|gdrive_get_file_metadata)$"],
+        "untrusted_tool_patterns": [r"(?i)^(gdrive_read_file|gdrive_search|gdrive_list_comments)$"],
+        "egress_tool_patterns": [r"(?i)^(gdrive_create_file|gdrive_update_file|gdrive_share_file)$"],
+        "destructive_tool_patterns": [r"(?i)^(gdrive_delete_file|gdrive_trash_file)$"],
+    },
 }
 
 
